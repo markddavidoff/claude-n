@@ -6,6 +6,18 @@ Type `claude2` to run Claude Code as a second account, `claude3` for a third, an
 
 `claude1` is your normal account and uses your default Claude Code config.
 
+## Quickstart
+
+```sh
+git clone https://github.com/markddavidoff/claude-n.git
+ln -s "$PWD/claude-n/bin/claude-n" ~/.local/bin/claude-n   # put it on your PATH
+claude-n install                                           # add the zsh hook
+exec zsh; hash -r                                          # reload your shell
+claude2                                                    # Claude Code as account 2 — run /login once
+```
+
+See [Install](#install) for the step-by-step version and [Commands](#commands) for everything else.
+
 ## Install
 
 claude-n needs zsh (the macOS default) and Claude Code on your `PATH`.
