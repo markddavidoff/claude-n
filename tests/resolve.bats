@@ -45,10 +45,20 @@ resolve() { zsh -c 'eval "$(bin/claude-n init zsh)"; if __claude_n_resolve "'"$1
 }
 
 @test "claude2 execs real claude with CLAUDE_CONFIG_DIR set" {
-  run zsh -c 'PATH="$SANE_PATH"; eval "$(bin/claude-n init zsh)"; claude2 --flag x'
+  run --separate-stderr zsh -c 'PATH="$SANE_PATH"; eval "$(bin/claude-n init zsh)"; claude2 --flag x'
   [ "$status" -eq 0 ]
   [ "$output" = "dir=$CLAUDE_N_HOME/2 args=--flag x" ]
   [ -d "$CLAUDE_N_HOME/2" ]
+  # First use of an account announces the created dir on stderr, not stdout.
+  [[ "$stderr" == *"created account dir"* ]] || false
+}
+
+@test "a second launch of the same account is silent on stderr" {
+  mkdir -p "$CLAUDE_N_HOME/2"
+  run --separate-stderr zsh -c 'PATH="$SANE_PATH"; eval "$(bin/claude-n init zsh)"; claude2 hi'
+  [ "$status" -eq 0 ]
+  [ "$output" = "dir=$CLAUDE_N_HOME/2 args=hi" ]
+  [ -z "$stderr" ]
 }
 
 @test "claude1 execs real claude without overriding CLAUDE_CONFIG_DIR" {
@@ -80,13 +90,13 @@ resolve() { zsh -c 'eval "$(bin/claude-n init zsh)"; if __claude_n_resolve "'"$1
 }
 
 @test "claude7 launches under setopt KSH_ARRAYS" {
-  run zsh -c 'setopt KSH_ARRAYS; PATH="$SANE_PATH"; eval "$(bin/claude-n init zsh)"; claude7 hi'
+  run --separate-stderr zsh -c 'setopt KSH_ARRAYS; PATH="$SANE_PATH"; eval "$(bin/claude-n init zsh)"; claude7 hi'
   [ "$status" -eq 0 ]
   [ "$output" = "dir=$CLAUDE_N_HOME/7 args=hi" ]
 }
 
 @test "hyphen + leading-zero claude-007 launches account 7 and creates its dir" {
-  run zsh -c 'PATH="$SANE_PATH"; eval "$(bin/claude-n init zsh)"; claude-007 --flag x'
+  run --separate-stderr zsh -c 'PATH="$SANE_PATH"; eval "$(bin/claude-n init zsh)"; claude-007 --flag x'
   [ "$status" -eq 0 ]
   [[ "$output" == "dir="*"/7 args=--flag x" ]] || false
   [ "$output" = "dir=$CLAUDE_N_HOME/7 args=--flag x" ]

@@ -53,8 +53,13 @@ command_not_found_handler() {
       print -u2 -- "claude-n: 'claude' not found on PATH"; return 127
     fi
     if [[ "$target" != default ]]; then
-      mkdir -p "$target" || return 1
+      local fresh=0
+      [[ -d "$target" ]] || fresh=1
+      if ! mkdir -p "$target"; then
+        print -u2 -- "claude-n: could not create account dir: $target"; return 1
+      fi
       export CLAUDE_CONFIG_DIR="$target"
+      (( fresh )) && print -u2 -- "claude-n: created account dir $target; run /login once to sign in"
     fi
     exec command claude "${@:2}"
   fi
@@ -126,6 +131,7 @@ cmd_uninstall() {
   fi
   rm -f "$tmp"
   echo "claude-n: removed hook line from $rc"
+  echo "The handler stays active in this shell until you restart it (run 'exec zsh')."
 }
 
 # Account home: same resolution as the zsh handler in init_zsh.
