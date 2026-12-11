@@ -10,10 +10,10 @@ Type `claude2` to run Claude Code as a second account, `claude3` for a third, an
 
 ```sh
 git clone https://github.com/markddavidoff/claude-n.git
-ln -s "$PWD/claude-n/bin/claude-n" ~/.local/bin/claude-n   # put it on your PATH
-claude-n install                                           # add the zsh hook
-exec zsh; hash -r                                          # reload your shell
-claude2                                                    # Claude Code as account 2 — run /login once
+cd claude-n
+make install                     # symlink onto PATH + add the zsh hook
+eval "$(claude-n init zsh)"      # activate this shell (new shells: automatic)
+claude2                          # Claude Code as account 2 — run /login once
 ```
 
 See [Install](#install) for the step-by-step version and [Commands](#commands) for everything else.
@@ -22,28 +22,34 @@ See [Install](#install) for the step-by-step version and [Commands](#commands) f
 
 claude-n needs zsh (the macOS default) and Claude Code on your `PATH`.
 
-1. Clone the repo and put `bin/claude-n` on your `PATH`. Any directory on your `PATH` works; `~/.local/bin` is an example.
+```sh
+git clone https://github.com/markddavidoff/claude-n.git
+cd claude-n
+make install
+```
 
-   ```sh
-   git clone https://github.com/markddavidoff/claude-n.git
-   ln -s "$PWD/claude-n/bin/claude-n" ~/.local/bin/claude-n
-   ```
+`make install` does two things:
 
-2. Add the shell hook to your zsh rc:
-
-   ```sh
-   claude-n install
-   ```
-
-   This appends one line to `$ZDOTDIR/.zshrc` (or `~/.zshrc` when `ZDOTDIR` is unset), after your existing content:
+1. Symlinks `bin/claude-n` into `~/.local/bin` so `claude-n` is on your `PATH`. Install elsewhere with `make install PREFIX=/usr/local` (the symlink goes in `$PREFIX/bin`). If that directory is not on your `PATH`, `make install` prints the `export PATH=…` line to add.
+2. Runs `claude-n install`, which appends one line to `$ZDOTDIR/.zshrc` (or `~/.zshrc` when `ZDOTDIR` is unset), after your existing content:
 
    ```sh
    eval "$(claude-n init zsh)"
    ```
 
-   Running `install` again does not add a second line.
+Both steps are safe to repeat: the symlink is refreshed and the hook line is never added twice.
 
-3. Restart your shell, or run `exec zsh`, then run `hash -r`.
+New shells pick up claude-n automatically. To use it in the shell you ran `make install` from — without opening a new one — run the line `make install` prints:
+
+```sh
+eval "$(claude-n init zsh)"
+```
+
+A `make` target can't reload the shell that invoked it, so this one line is the only manual step, and only for your current shell.
+
+### Install by hand
+
+If you would rather not use `make`, do the two steps yourself: symlink `bin/claude-n` into any directory on your `PATH`, then run `claude-n install`.
 
 ## Usage
 
@@ -85,10 +91,12 @@ To keep account directories somewhere other than `~/.claude-n`, set `CLAUDE_N_HO
 ## Uninstall
 
 ```sh
-claude-n uninstall
+make uninstall
 ```
 
-This removes the hook line from your zsh rc. Account directories stay where they are; remove each one with `claude-n rm <N>`. Then delete the `claude-n` symlink and the clone.
+This removes the hook line from your zsh rc and the `claude-n` symlink from `~/.local/bin` (pass the same `PREFIX` you installed with). It leaves a `claude-n` in that directory alone if it is not the symlink `make install` created. Account directories stay where they are; remove each one with `claude-n rm <N>`, then delete the clone.
+
+To reverse the hook line only, without removing the symlink, run `claude-n uninstall`.
 
 ## Caveats
 
