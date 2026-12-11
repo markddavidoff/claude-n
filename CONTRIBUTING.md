@@ -31,7 +31,8 @@ shellcheck bin/claude-n  # the linter
 | Path | What it is |
 |---|---|
 | `bin/claude-n` | The entire CLI. `init zsh` emits the `command_not_found_handler` as a single-quoted heredoc. |
-| `tests/*.bats` | The suite — one file per concern (resolve, chain, install, accounts, cli_meta). |
+| `Makefile` | `make install` / `make uninstall` — symlink `bin/claude-n` onto `PATH` (`PREFIX`-overridable) and add or remove the zsh hook. |
+| `tests/*.bats` | The suite — one file per concern (resolve, chain, install, makefile, accounts, cli_meta). |
 
 ## Conventions
 
